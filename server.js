@@ -207,11 +207,47 @@ app.post('/api/admin/verify', requireAdmin, (req, res) => res.json({ ok: true })
 
 // The usage log (db/usage-log.js): the kiosk page and the kiosk-served phone
 // page send batches of anonymous events; only the admin can read them back.
+//
+// Anyone on the kiosk Wi-Fi can reach this without a code, so it trusts little:
+// - the kiosk's own events only come from the kiosk itself (its browser opens
+//   http://127.0.0.1/): from anywhere else a batch counts as a phone's;
+// - a phone may only say it opened a hand-off (phone-open), one event a time;
+// - each device gets a few requests a minute, the kiosk itself more.
+// The study data cannot be padded with made-up sessions, nor the Pi's storage
+// filled by a script; db/usage-log.js also stops at a size ceiling.
+const LOG_PER_MINUTE = { kiosk: 120, phone: 6 };
+const logHits = new Map();          // ip -> { minute, n }
+const isLoopback = ip => /^(::1|127\.|::ffff:127\.)/.test(String(ip || ''));
+let lastPageAlive = Date.now();     // the kiosk page's heartbeat (watchdog, below)
+
 app.post('/api/log', express.json({ limit: '64kb' }), route(async (req, res) => {
-  const source = req.body && req.body.source === 'phone' ? 'phone' : 'kiosk';
-  await usageLog.record(source, req.body && req.body.events);
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const fromKiosk = isLoopback(ip);
+  const minute = Math.floor(Date.now() / 60000);
+  const hit = logHits.get(ip);
+  if (!hit || hit.minute !== minute) logHits.set(ip, { minute, n: 1 });
+  else if (++hit.n > LOG_PER_MINUTE[fromKiosk ? 'kiosk' : 'phone']) return res.status(429).end();
+  if (logHits.size > 2000) logHits.clear();      // never grows without bound
+
+  let events = req.body && req.body.events;
+  if (!Array.isArray(events)) return res.status(204).end();
+  if (fromKiosk) {
+    if (events.some(e => e && (e.type === 'page-alive' || e.type === 'page-load'))) lastPageAlive = Date.now();
+    await usageLog.record('kiosk', events);
+  } else {
+    events = events.filter(e => e && e.type === 'phone-open').slice(0, 1);
+    await usageLog.record('phone', events);
+  }
   res.status(204).end();
 }));
+
+// For deploy/kiosk-browser.sh: how long since the kiosk page last said it is
+// alive. A tab that crashed ("Aw, Snap!") stops saying so while the browser
+// itself keeps running; the launcher then restarts the browser. Kiosk only.
+app.get('/api/kiosk-page-age', (req, res) => {
+  if (!isLoopback(req.ip || req.socket.remoteAddress)) return res.status(404).end();
+  res.json({ seconds: Math.round((Date.now() - lastPageAlive) / 1000) });
+});
 app.get('/api/admin/logs/summary', requireAdmin, route(async (req, res) => {
   res.json(await usageLog.summary());
 }));

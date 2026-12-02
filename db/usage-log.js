@@ -18,6 +18,7 @@ const ENABLED = String(process.env.KIOSK_LOGGING || 'on').toLowerCase() !== 'off
 const MAX_BATCH = 200;        // events per request
 const MAX_FIELD = 80;         // characters kept of any text value
 const MAX_DATA = 600;         // characters of an event's JSON details
+const MAX_ROWS = 2000000;     // a ceiling: about 400 MB, years of real use; past it nothing more is kept
 
 let db = null;
 
@@ -72,8 +73,20 @@ const SESSION_RE = /^[a-z0-9]{4,24}$/i;
 
 // Store a batch from the kiosk page or a phone. Malformed events are skipped,
 // not refused, so one bad event never loses the rest of the batch.
+// The row count is looked at now and then, not on every insert.
+let rowsSeen = 0, rowsCheckedAt = 0;
+async function full() {
+  if (Date.now() - rowsCheckedAt > 60 * 1000) {
+    rowsCheckedAt = Date.now();
+    const [r] = await all('SELECT MAX(id) AS n FROM events');
+    rowsSeen = (r && r.n) || 0;
+  }
+  return rowsSeen >= MAX_ROWS;
+}
+
 async function record(source, events) {
   if (!ENABLED || !Array.isArray(events)) return 0;
+  if (await full()) return 0;
   const now = new Date().toISOString();
   let n = 0;
   for (const e of events.slice(0, MAX_BATCH)) {

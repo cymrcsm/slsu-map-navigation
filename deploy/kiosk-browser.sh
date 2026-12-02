@@ -64,6 +64,26 @@ while true; do
     --ignore-gpu-blocklist \
     --num-raster-threads=4 \
     --disk-cache-dir=/dev/shm/chromium-cache \
-    "$URL"
+    "$URL" &
+  BROWSER_PID=$!
+  STARTED=$(date +%s)
+
+  # Watchdog: a tab that crashes ("Aw, Snap!") leaves Chromium running on a
+  # page nobody can leave by touch. The kiosk page tells the server it is alive
+  # every minute (js/usage-log.js); if it has been silent for 4 minutes while
+  # this browser has been up for at least 5, the browser is restarted. When the
+  # server itself does not answer, nothing is done - that is not the page.
+  while kill -0 "$BROWSER_PID" 2>/dev/null; do
+    sleep 60
+    AGE=$(curl -s --max-time 5 http://127.0.0.1/api/kiosk-page-age | tr -dc 0-9)
+    UP=$(( $(date +%s) - STARTED ))
+    if [ -n "$AGE" ] && [ "$AGE" -gt 240 ] && [ "$UP" -gt 300 ]; then
+      logger -t slsu-kiosk-browser "kiosk page silent for ${AGE}s - restarting the browser" 2>/dev/null || true
+      kill "$BROWSER_PID" 2>/dev/null
+      sleep 5
+      kill -9 "$BROWSER_PID" 2>/dev/null
+    fi
+  done
+  wait "$BROWSER_PID" 2>/dev/null
   sleep 2
 done
