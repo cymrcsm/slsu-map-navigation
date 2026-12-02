@@ -10,6 +10,7 @@ const overrides = require('./db/overrides');
 const usageLog = require('./db/usage-log');
 
 const app = express();
+app.disable('x-powered-by');   // do not tell every visitor what the server runs
 const PORT = process.env.PORT || 3000;
 
 // Base URL a phone on the kiosk's Wi-Fi should use to reach this server. Set
