@@ -2244,7 +2244,9 @@ const LOCATIONS = [
   "name": "Food Court (FC)",
   "acronym": "FC",
   "building": "Student Center",
-  "categories": [],
+  "categories": [
+   "food-commercial"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -2252,7 +2254,7 @@ const LOCATIONS = [
    346.2
   ],
   "textH": 0.42,
-  "description": "Campus location."
+  "description": "Campus food outlet or commercial stall."
  },
  {
   "id": "food-mart",
@@ -2362,7 +2364,9 @@ const LOCATIONS = [
   "name": "Free Wifi Zone",
   "acronym": "FWZ",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "auxiliary-services"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -2370,7 +2374,7 @@ const LOCATIONS = [
    495.2
   ],
   "textH": 0.75,
-  "description": "Campus location."
+  "description": "Outdoor area with free Wi-Fi access."
  },
  {
   "id": "fruitz-blend-and-food-beverage",
@@ -3489,7 +3493,9 @@ const LOCATIONS = [
   "name": "IT-401",
   "acronym": "IT-401",
   "building": "Industrial Technology Building 4",
-  "categories": [],
+  "categories": [
+   "classrooms"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -3497,7 +3503,7 @@ const LOCATIONS = [
    476.6
   ],
   "textH": 0.73,
-  "description": "Campus location."
+  "description": "Classroom or lecture space used for scheduled instruction."
  },
  {
   "id": "it-402",
@@ -4525,7 +4531,9 @@ const LOCATIONS = [
   "name": "Open Air Bench",
   "acronym": "OAB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4533,14 +4541,16 @@ const LOCATIONS = [
    218.8
   ],
   "textH": 0.86,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-bench-2",
   "name": "Open-Air Bench",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4548,14 +4558,16 @@ const LOCATIONS = [
    189.6
   ],
   "textH": 0.87,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-benches",
   "name": "Open-Air Benches",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4563,14 +4575,16 @@ const LOCATIONS = [
    407.4
   ],
   "textH": 2.76,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-benches-2",
   "name": "Open-Air Benches",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4578,14 +4592,16 @@ const LOCATIONS = [
    464.4
   ],
   "textH": 0.69,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-benches-3",
   "name": "Open-Air Benches",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4593,14 +4609,16 @@ const LOCATIONS = [
    495.8
   ],
   "textH": 0.69,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-benches-4",
   "name": "Open-Air Benches",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4608,14 +4626,16 @@ const LOCATIONS = [
    222.6
   ],
   "textH": 0.57,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-benches-5",
   "name": "Open-Air Benches",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4623,14 +4643,16 @@ const LOCATIONS = [
    480.3
   ],
   "textH": 0.69,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-benches-6",
   "name": "Open-Air Benches",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4638,14 +4660,16 @@ const LOCATIONS = [
    336.3
   ],
   "textH": 0.87,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-benches-7",
   "name": "Open-Air Benches",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4653,14 +4677,16 @@ const LOCATIONS = [
    318.3
   ],
   "textH": 0.73,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-air-benches-8",
   "name": "Open-Air Benches",
   "acronym": "OB",
   "building": "SLSU Main Campus",
-  "categories": [],
+  "categories": [
+   "parking-waiting"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -4668,7 +4694,7 @@ const LOCATIONS = [
    354
   ],
   "textH": 0.73,
-  "description": "Campus location."
+  "description": "Open-air seating area for resting and waiting."
  },
  {
   "id": "open-space",
@@ -6045,7 +6071,9 @@ const LOCATIONS = [
   "name": "Toilet Area",
   "acronym": "TA",
   "building": "Food Technology Building",
-  "categories": [],
+  "categories": [
+   "comfort-rooms"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -6053,14 +6081,16 @@ const LOCATIONS = [
    136
   ],
   "textH": 0.99,
-  "description": "Campus location."
+  "description": "Comfort room and hygiene facility."
  },
  {
   "id": "toilet-area-2",
   "name": "Toilet Area",
   "acronym": "TA",
   "building": "Food Technology Building",
-  "categories": [],
+  "categories": [
+   "comfort-rooms"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -6068,14 +6098,16 @@ const LOCATIONS = [
    114.8
   ],
   "textH": 0.99,
-  "description": "Campus location."
+  "description": "Comfort room and hygiene facility."
  },
  {
   "id": "toilet-area-3",
   "name": "Toilet Area",
   "acronym": "TA",
   "building": "Graduate Studies Building",
-  "categories": [],
+  "categories": [
+   "comfort-rooms"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -6083,14 +6115,16 @@ const LOCATIONS = [
    66.2
   ],
   "textH": 0.79,
-  "description": "Campus location."
+  "description": "Comfort room and hygiene facility."
  },
  {
   "id": "toilet-area-4",
   "name": "Toilet Area",
   "acronym": "TA",
   "building": "Multi Purpose Court (MPC)",
-  "categories": [],
+  "categories": [
+   "comfort-rooms"
+  ],
   "floor": "Ground Floor",
   "hours": "Open during campus hours",
   "coords": [
@@ -6098,7 +6132,7 @@ const LOCATIONS = [
    144.4
   ],
   "textH": 0.88,
-  "description": "Campus location."
+  "description": "Comfort room and hygiene facility."
  },
  {
   "id": "toilet-area-5",
