@@ -4,7 +4,6 @@ const os = require('os');
 const fs = require('fs');
 const http = require('http');
 const https = require('https');
-const cors = require('cors');
 const crypto = require('crypto');
 const db = require('./database');
 const overrides = require('./db/overrides');
@@ -80,8 +79,9 @@ const WIFI_SSID = process.env.KIOSK_WIFI_SSID || 'SLSU-Kiosk-Map';
 // was changed, or to an empty string for an open network.
 const WIFI_PASSWORD = process.env.KIOSK_WIFI_PASSWORD !== undefined ? process.env.KIOSK_WIFI_PASSWORD : 'slsu-campus';
 
-app.use(cors());
-app.use(express.json());
+// No CORS headers: only the kiosk's own pages (same origin) call this API, so
+// a web page from anywhere else cannot read from it or write to it.
+app.use(express.json({ limit: '100kb' }));
 
 // OS "is there internet?" probes. The kiosk's dnsmasq points the probe domains
 // at this server (deploy/dnsmasq.conf), and answering them as expected stops the
