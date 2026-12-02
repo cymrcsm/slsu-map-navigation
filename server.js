@@ -83,6 +83,35 @@ const WIFI_PASSWORD = process.env.KIOSK_WIFI_PASSWORD !== undefined ? process.en
 // a web page from anywhere else cannot read from it or write to it.
 app.use(express.json({ limit: '100kb' }));
 
+// A second line of defence for every page: only the kiosk's own scripts may run
+// (no inline or injected ones), nothing is loaded from elsewhere, the pages
+// cannot be framed by another site, and files are taken as the type they say.
+// Inline style attributes stay allowed - Leaflet positions the map with them.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ');
+// calibrate.html, a set-up tool used with internet, lines the drawing up over
+// live OpenStreetMap tiles: those tile servers are allowed on that page only.
+const CSP_CALIBRATE = CSP.replace("img-src 'self' data: blob:", "img-src 'self' data: blob: https://*.tile.openstreetmap.org");
+app.use((req, res, next) => {
+  res.set({
+    'Content-Security-Policy': req.path === '/calibrate.html' ? CSP_CALIBRATE : CSP,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer'
+  });
+  next();
+});
+
 // OS "is there internet?" probes. The kiosk's dnsmasq points the probe domains
 // at this server (deploy/dnsmasq.conf), and answering them as expected stops the
 // phone showing "Wi-Fi has no internet" when it joins the kiosk network.
