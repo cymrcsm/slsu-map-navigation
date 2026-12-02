@@ -95,9 +95,6 @@ const WIFI_SSID = process.env.KIOSK_WIFI_SSID || 'SLSU-Kiosk-Map';
 // was changed, or to an empty string for an open network.
 const WIFI_PASSWORD = process.env.KIOSK_WIFI_PASSWORD !== undefined ? process.env.KIOSK_WIFI_PASSWORD : 'slsu-campus';
 
-// No CORS headers: only the kiosk's own pages (same origin) call this API, so
-// a web page from anywhere else cannot read from it or write to it.
-app.use(express.json({ limit: '100kb' }));
 
 // A second line of defence for every page: only the kiosk's own scripts may run
 // (no inline or injected ones), nothing is loaded from elsewhere, the pages
@@ -147,6 +144,13 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// No CORS headers: only the kiosk's own pages (same origin) call this API, so
+// a web page from anywhere else cannot read from it or write to it.
+// Bodies are read only after the per-device limit above (a device over it costs
+// no parsing), and /api/log reads its own, smaller ones (64 kb, below).
+const jsonBody = express.json({ limit: '100kb' });
+app.use((req, res, next) => (req.path === '/api/log' ? next() : jsonBody(req, res, next)));
 
 // OS "is there internet?" probes. The kiosk's dnsmasq points the probe domains
 // at this server (deploy/dnsmasq.conf), and answering them as expected stops the
