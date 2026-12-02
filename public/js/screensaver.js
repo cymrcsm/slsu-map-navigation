@@ -46,6 +46,7 @@ const SCREENSAVER_PHOTOS = [
   const idleParam = Number(new URLSearchParams(location.search).get('idle'));
   const IDLE_MS = idleParam > 0 ? idleParam * 1000 : 60 * 1000;   // 1 min (was 2, shortened after the expert review)
   const COUNTDOWN_S = 10;
+  const RELOAD_AFTER_MS = 20 * 60 * 60 * 1000;   // a fresh page at the first screensaver after 20 h
   const SLIDE_MS = 8000;
 
   const saver    = document.getElementById('screensaver');
@@ -194,6 +195,10 @@ const SCREENSAVER_PHOTOS = [
     nextSlide();
     clearInterval(slideTimer);
     slideTimer = setInterval(nextSlide, SLIDE_MS);
+    // Once a day the page starts afresh, here where nobody is using it: a page
+    // left running for days in a browser slowly holds on to more memory. A few
+    // seconds' wait lets the usage log's last batch go first.
+    if (performance.now() > RELOAD_AFTER_MS) setTimeout(() => location.reload(), 5000);
   }
 
   function stopScreensaver() {
