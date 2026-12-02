@@ -125,6 +125,18 @@ async function exportCsv() {
   return [CSV_COLUMNS.join(',')].concat(rows.map(r => CSV_COLUMNS.map(c => csvCell(r[c])).join(','))).join('\r\n') + '\r\n';
 }
 
+// The same CSV, written row by row as the rows are read: a log near its
+// ceiling (MAX_ROWS) is hundreds of MB, too much to build in memory at once
+// on the Pi. `write(text)` sends a piece; resolves when all rows are out.
+function streamCsv(write) {
+  return new Promise((resolve, reject) => {
+    write(CSV_COLUMNS.join(',') + '\r\n');
+    connect().each(`SELECT ${CSV_COLUMNS.join(', ')} FROM events ORDER BY id`,
+      (err, r) => { if (!err) write(CSV_COLUMNS.map(c => csvCell(r[c])).join(',') + '\r\n'); },
+      (err, n) => (err ? reject(err) : resolve(n)));
+  });
+}
+
 async function summary() {
   const [count] = await all('SELECT COUNT(*) AS n, MIN(server_ts) AS first, MAX(server_ts) AS last FROM events');
   const [sessions] = await all("SELECT COUNT(DISTINCT session) AS n FROM events WHERE session IS NOT NULL");
@@ -151,4 +163,4 @@ async function qrSummary() {
   return { sessions: sessions.size, opens, offlineShown: offlineShown.size, phoneOpens, offlineScanned: matched };
 }
 
-module.exports = { record, startServerHeartbeat, exportCsv, summary, ENABLED };
+module.exports = { record, startServerHeartbeat, exportCsv, streamCsv, summary, ENABLED };

@@ -162,6 +162,7 @@ const route = handler => (req, res) => {
     // our own messages (status 4xx: "Wrong authorization code", a missing field)
     // are shown; an unexpected failure (a database error) is not described
     const status = err.status || 500;
+    if (res.headersSent) return res.end();      // e.g. a streamed export cut short
     res.status(status).json({ error: status < 500 ? err.message : 'Server error.' });
   });
 };
@@ -358,7 +359,9 @@ app.get('/api/admin/logs.csv', requireAdmin, route(async (req, res) => {
   const stamp = new Date().toISOString().slice(0, 10);
   res.set('Content-Type', 'text/csv; charset=utf-8');
   res.set('Content-Disposition', 'attachment; filename="kiosk-usage-log-' + stamp + '.csv"');
-  res.send(await usageLog.exportCsv());
+  // sent row by row (db/usage-log.js streamCsv), not built in memory first
+  await usageLog.streamCsv(text => res.write(text));
+  res.end();
 }));
 usageLog.startServerHeartbeat();
 
