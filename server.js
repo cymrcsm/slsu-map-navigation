@@ -252,12 +252,12 @@ function noteFailure(ip) {
   }
 }
 
-// Constant-time so the comparison cannot be timed character by character.
+// Constant-time so the comparison cannot be timed character by character -
+// on fixed-length digests, so not even the code's length shows in the timing.
+const ADMIN_DIGEST = crypto.createHash('sha256').update(ADMIN_CODE, 'utf8').digest();
 function codeMatches(supplied) {
-  const a = Buffer.from(String(supplied || ''), 'utf8');
-  const b = Buffer.from(ADMIN_CODE, 'utf8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  const a = crypto.createHash('sha256').update(String(supplied || '').slice(0, 256), 'utf8').digest();
+  return crypto.timingSafeEqual(a, ADMIN_DIGEST);
 }
 
 function requireAdmin(req, res, next) {
