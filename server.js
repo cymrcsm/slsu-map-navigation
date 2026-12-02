@@ -112,6 +112,26 @@ app.use((req, res, next) => {
   next();
 });
 
+// One device on the Wi-Fi cannot keep the server (one process on the Pi) busy
+// enough to slow the kiosk for the person using it: 600 requests a minute -
+// a phone opening its hand-off page and zooming about uses a fraction of that.
+// The kiosk itself is not limited.
+const DEVICE_PER_MINUTE = 600;
+const deviceHits = new Map();       // ip -> { minute, n }
+app.use((req, res, next) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (isLoopback(ip)) return next();
+  const minute = Math.floor(Date.now() / 60000);
+  const hit = deviceHits.get(ip);
+  if (!hit || hit.minute !== minute) {
+    if (deviceHits.size > 2000) deviceHits.clear();   // never grows without bound
+    deviceHits.set(ip, { minute, n: 1 });
+  } else if (++hit.n > DEVICE_PER_MINUTE) {
+    return res.status(429).set('Retry-After', '60').json({ error: 'Too many requests. Try again in a minute.' });
+  }
+  next();
+});
+
 // OS "is there internet?" probes. The kiosk's dnsmasq points the probe domains
 // at this server (deploy/dnsmasq.conf), and answering them as expected stops the
 // phone showing "Wi-Fi has no internet" when it joins the kiosk network.
