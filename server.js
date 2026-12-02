@@ -276,7 +276,8 @@ function cleanPayload(body, { partial } = {}) {
     out.categories = body.categories.filter(c => typeof c === 'string').slice(0, 24);
   }
   if (Array.isArray(body.coords) && body.coords.length === 2 &&
-      body.coords.every(n => typeof n === 'number' && isFinite(n))) {
+      body.coords.every(n => typeof n === 'number' && isFinite(n)) &&
+      body.coords[0] >= 0 && body.coords[0] <= 320 && body.coords[1] >= 0 && body.coords[1] <= 570) {   // on the map
     out.coords = [body.coords[0], body.coords[1]];
   }
   if (!partial) {
