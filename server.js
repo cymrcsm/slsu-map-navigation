@@ -403,7 +403,8 @@ app.get('/api/locations/:id', route(async (req, res) => {
 }));
 
 app.get('/api/search', route(async (req, res) => {
-  const q = req.query.q;
+  // at most 100 characters: the kiosk's box takes 60, and nobody needs more
+  const q = typeof req.query.q === 'string' ? req.query.q.slice(0, 100) : '';
   if (!q || !String(q).trim()) {
     return res.status(400).json({ error: 'Query parameter "q" is required' });
   }
