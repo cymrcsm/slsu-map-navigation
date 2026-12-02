@@ -496,7 +496,31 @@ app.use((err, req, res, next) => {
   });
 });
 
-http.createServer(app).listen(PORT, '0.0.0.0', () => {
+// Connections: a request must arrive within 15 s (headers) and finish within
+// 30 s (checked every 5 s; Node's default is 30), and one device on the Wi-Fi
+// may hold at most 40 connections at once - so
+// a phone opening hundreds of slow connections cannot use up the Pi's and leave
+// the kiosk's own map without its tiles. The kiosk itself is not limited.
+const MAX_CONNECTIONS_PER_DEVICE = 40;
+const openConnections = new Map();   // ip -> count, over both servers
+function harden(server) {
+  server.headersTimeout = 15 * 1000;
+  server.requestTimeout = 30 * 1000;
+  server.on('connection', socket => {
+    const ip = socket.remoteAddress || 'unknown';
+    if (isLoopback(ip)) return;
+    const n = (openConnections.get(ip) || 0) + 1;
+    if (n > MAX_CONNECTIONS_PER_DEVICE) { socket.destroy(); return; }
+    openConnections.set(ip, n);
+    socket.once('close', () => {
+      const left = (openConnections.get(ip) || 1) - 1;
+      if (left > 0) openConnections.set(ip, left); else openConnections.delete(ip);
+    });
+  });
+  return server;
+}
+
+harden(http.createServer({ connectionsCheckingInterval: 5000 }, app)).listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 SLSU Kiosk Server running on http://localhost:${PORT}`);
   if (WEB_URL) console.log(`   Phone QR (any phone):   ${WEB_URL}/?d=<slug>`);
   console.log(`   Phone QR (kiosk Wi-Fi): ${LOCAL_URL}/go/<slug>   (Wi-Fi: ${WIFI_SSID})`);
@@ -506,7 +530,7 @@ http.createServer(app).listen(PORT, '0.0.0.0', () => {
 });
 
 if (tlsOptions) {
-  https.createServer(tlsOptions, app).listen(HTTPS_PORT, '0.0.0.0', () => {
+  harden(https.createServer(Object.assign({ connectionsCheckingInterval: 5000 }, tlsOptions), app)).listen(HTTPS_PORT, '0.0.0.0', () => {
     console.log(`🔒 HTTPS on port ${HTTPS_PORT}`);
   });
 }
