@@ -199,11 +199,36 @@ function throttle(ip) {
   return Math.ceil((rec.until - Date.now()) / 1000);
 }
 
+// The Wi-Fi hands out 151 addresses, and a device can take a new one, so the
+// per-device limit alone would allow guesses spread over many addresses. All
+// devices on the Wi-Fi together get 20 wrong codes in 10 minutes; past that,
+// admin from the Wi-Fi closes for 15 minutes. The kiosk screen is not affected.
+const WIFI_MAX_FAILURES = 20;
+const WIFI_WINDOW_MS = 10 * 60 * 1000;
+const WIFI_CLOSED_MS = 15 * 60 * 1000;
+let wifiFailures = [];               // times of recent wrong codes from the Wi-Fi
+let wifiClosedUntil = 0;
+
+function wifiAdminClosed() {
+  return Date.now() < wifiClosedUntil ? Math.ceil((wifiClosedUntil - Date.now()) / 1000) : null;
+}
+
 function noteFailure(ip) {
   const rec = attempts.get(ip) || { count: 0, until: 0 };
   rec.count += 1;
   rec.until = Date.now() + (isLoopback(ip) ? KIOSK_LOCKOUT_MS : LOCKOUT_MS);
   attempts.set(ip, rec);
+  if (attempts.size > 2000) attempts.clear();   // never grows without bound
+  if (!isLoopback(ip)) {
+    const now = Date.now();
+    wifiFailures = wifiFailures.filter(t => now - t < WIFI_WINDOW_MS);
+    wifiFailures.push(now);
+    if (wifiFailures.length >= WIFI_MAX_FAILURES) {
+      wifiClosedUntil = now + WIFI_CLOSED_MS;
+      wifiFailures = [];
+      console.warn('⚠  ' + WIFI_MAX_FAILURES + ' wrong admin codes from the Wi-Fi in 10 minutes: admin from the Wi-Fi closed for 15 minutes.');
+    }
+  }
 }
 
 // Constant-time so the comparison cannot be timed character by character.
@@ -221,6 +246,10 @@ function requireAdmin(req, res, next) {
   // anyone on it could capture plain http and read the code from it.
   if (!isLoopback(ip) && !req.secure) {
     return res.status(403).json({ error: 'Use the kiosk screen, or the kiosk https address, for admin tasks.' });
+  }
+  const closed = isLoopback(ip) ? null : wifiAdminClosed();
+  if (closed !== null) {
+    return res.status(429).json({ error: `Admin from the Wi-Fi is paused after too many wrong codes. Try again in ${closed}s, or use the kiosk screen.` });
   }
   const wait = throttle(ip);
   if (wait !== null) {
