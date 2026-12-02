@@ -1244,7 +1244,8 @@ const LOCATIONS = [
   "coords": [
    141.9,
    350.1
-  ]
+  ],
+  "description": "Comfort room and hygiene facility."
  },
  {
   "id": "comfort-rooms",
@@ -2802,7 +2803,8 @@ const LOCATIONS = [
   "coords": [
    154.4,
    476.1
-  ]
+  ],
+  "description": "Classroom or lecture space used for scheduled instruction."
  },
  {
   "id": "htm-203",
@@ -2972,7 +2974,8 @@ const LOCATIONS = [
   "coords": [
    134.6,
    428.4
-  ]
+  ],
+  "description": "Classroom or lecture space used for scheduled instruction."
  },
  {
   "id": "ict-202",
@@ -3003,7 +3006,8 @@ const LOCATIONS = [
   "coords": [
    158,
    428.3
-  ]
+  ],
+  "description": "Classroom or lecture space used for scheduled instruction."
  },
  {
   "id": "ict-204",
@@ -4455,7 +4459,8 @@ const LOCATIONS = [
   "coords": [
    145.4,
    341.2
-  ]
+  ],
+  "description": "Office of a recognised student organisation or council."
  },
  {
   "id": "office-of-the-vice-president",
@@ -4496,7 +4501,7 @@ const LOCATIONS = [
  {
   "id": "office-space",
   "custom": true,
-  "name": "office space",
+  "name": "Office Space",
   "acronym": "",
   "floor": "2nd Floor",
   "building": "Student Center",
@@ -4508,7 +4513,8 @@ const LOCATIONS = [
   "coords": [
    140.3,
    341.6
-  ]
+  ],
+  "description": "Office space used by student organisations."
  },
  {
   "id": "office-space-2",
@@ -4709,7 +4715,8 @@ const LOCATIONS = [
   "coords": [
    243.1,
    66
-  ]
+  ],
+  "description": "Open area used for activities and gatherings."
  },
  {
   "id": "paft-slsu-chapter",
@@ -5096,7 +5103,8 @@ const LOCATIONS = [
   "coords": [
    200.4,
    428.3
-  ]
+  ],
+  "description": "Administrative office handling university operations and student transactions."
  },
  {
   "id": "pe-room",
@@ -5510,7 +5518,8 @@ const LOCATIONS = [
   "coords": [
    78.5,
    338.2
-  ]
+  ],
+  "description": "Classroom or lecture space used for scheduled instruction."
  },
  {
   "id": "room-e-202",
@@ -5525,7 +5534,8 @@ const LOCATIONS = [
   "coords": [
    78.7,
    343.6
-  ]
+  ],
+  "description": "Classroom or lecture space used for scheduled instruction."
  },
  {
   "id": "room-e-203",
@@ -6163,7 +6173,8 @@ const LOCATIONS = [
   "coords": [
    149.5,
    344.8
-  ]
+  ],
+  "description": "Hall for trainings, seminars and events."
  },
  {
   "id": "training-hall-2",
@@ -6180,7 +6191,8 @@ const LOCATIONS = [
   "coords": [
    171.5,
    348.6
-  ]
+  ],
+  "description": "Hall for trainings, seminars and events."
  },
  {
   "id": "treatment-room",
