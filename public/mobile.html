@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>SLSU Campus — Walking Directions</title>
   <meta name="theme-color" content="#1B3A6B">
+  <!-- The same content policy the kiosk's server sends as a header (server.js),
+       here as well so it also holds on GitHub Pages, which sends none: only this
+       site's own scripts run, nothing is loaded from elsewhere. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <!-- served by the kiosk at /go/<slug>; both lines are stripped for the public
        static build (tools/build-web.mjs), which is a flat site. -->
   <meta name="kiosk-hosted" content="1" />
