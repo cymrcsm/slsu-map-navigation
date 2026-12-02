@@ -106,7 +106,9 @@ searchInput.addEventListener('input', () => {
   clearTimeout(usageSearchTimer);
   usageSearchTimer = setTimeout(() => {
     const q = searchInput.value.trim();
-    if (q) KioskLog.event('search', { q: q, results: suggestions.length });
+    // A search that found nothing keeps no text: a visitor may have typed a
+    // person's name or something else private. Only that it found nothing.
+    if (q) KioskLog.event('search', suggestions.length ? { q: q, results: suggestions.length } : { results: 0 });
   }, 1500);
 });
 
