@@ -1030,6 +1030,7 @@ const buildingLabelLayer = MapMarks.addBuildingLabels(map,
 // the map zooms straight in; false - it just glides over.
 function showLocationDetails(loc, flyZoom = readableZoom(loc), reveal = false) {
   activeSelectedLocation = loc;
+  findPinLevel = levelOfFloor(loc.floor);
   clearActiveRoute();
   clearBuildingPin();
 
@@ -1281,6 +1282,7 @@ const FIND_PIN_SVG = MapMarks.FIND_PIN_SVG;
 //                                                 as far as needed to fit it, never in;
 //   far off, or the map out at the campus      -> the usual reveal.
 function revealBuilding(building, bounds, fitOpts) {
+  findPinLevel = null;
   const pinAt = buildingPoint(building, bounds);
   const whole = L.latLngBounds([bounds.getSouthWest(), bounds.getNorthEast(), pinAt]);
   const zoomedIn = map.getZoom() > overviewZoom() + 0.5;
@@ -1315,16 +1317,26 @@ function boundsInGap(bounds) {
 // the red pin dropped on `target`, then slowly in to `inCentre` at
 // `inZoom`. A marker tapped on the map is already in view, so it gets the
 // red pin and a zoom straight in (showLocationDetails, reveal 'pin').
+// The floor of the place the red pin marks (null: a building, on every floor).
+// While another floor is shown the pin fades and carries a tag ("2F") saying
+// where the place is (style.css .find-pin-icon.other-floor).
+let findPinLevel = null;
 function dropFindPin(target) {
   clearBuildingPin();
+  const tag = findPinLevel !== null ? '<span class="find-pin-floor">' + (FLOOR_SHORT[findPinLevel] || '') + '</span>' : '';
   buildingPin = L.marker(target, {
     icon: L.divIcon({
       className: 'find-pin-icon',
-      html: '<span class="find-pin">' + FIND_PIN_SVG + '</span>',
+      html: '<span class="find-pin">' + FIND_PIN_SVG + '</span>' + tag,
       iconSize: [40, 54], iconAnchor: [20, 52]
     }),
     interactive: false, keyboard: false, zIndexOffset: 1000
   }).addTo(map);
+  markFindPinFloor();
+}
+function markFindPinFloor() {
+  const el = buildingPin && (buildingPin._icon || (buildingPin.getElement && buildingPin.getElement()));
+  if (el) el.classList.toggle('other-floor', findPinLevel !== null && findPinLevel !== activeLevel);
 }
 
 function revealAt(target, inCentre, inZoom) {
@@ -2393,6 +2405,7 @@ document.getElementById('recenter-map-btn').addEventListener('click', () => {
 
 /** Show a level: bring its drawing forward, refilter the pins, redraw the route. */
 function setActiveLevel(level, redrawRoute = true) {
+  setTimeout(markFindPinFloor, 0);   // after the floor below has changed
   if (!(level >= 0 && level < LEVELS.length)) return;
   if (level === activeLevel) return;
   activeLevel = level;

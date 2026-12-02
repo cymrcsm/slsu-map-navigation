@@ -2361,3 +2361,25 @@ body, html {
 .qr-location strong { color: var(--primary-strong); }
 
 .suggestion-empty small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; }
+
+/* The red pin of a place on another floor than the one shown: faded, with a
+   tag saying which floor (app.js markFindPinFloor). */
+.find-pin-icon .find-pin { transition: opacity 0.2s ease; }
+.find-pin-icon.other-floor .find-pin { opacity: 0.45; }
+.find-pin-floor {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  transform: translateX(-50%);
+  display: none;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #D93025;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.find-pin-icon.other-floor .find-pin-floor { display: block; }
+.find-pin-floor::before { content: 'on '; font-weight: 600; }
