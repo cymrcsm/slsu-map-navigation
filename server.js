@@ -561,8 +561,11 @@ if (tlsOptions) {
   });
 }
 
-process.on('SIGINT', async () => {
-  await db.close();
-  await overrides.close();
+// Ctrl+C, and systemd stopping or restarting the service (SIGTERM): the
+// databases are closed before the process ends.
+const shutDown = async () => {
+  try { await db.close(); await overrides.close(); } catch (err) { /* ending anyway */ }
   process.exit(0);
-});
+};
+process.on('SIGINT', shutDown);
+process.on('SIGTERM', shutDown);
