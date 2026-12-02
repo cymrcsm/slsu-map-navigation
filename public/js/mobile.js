@@ -332,7 +332,7 @@ function render() {
   destMarker = L.marker(svgToLatLng(dest.coords), {
     icon: L.divIcon({ className: '', html: '<div class="dest-pin">' + MapMarks.FIND_PIN_SVG + '</div>', iconSize: [40, 54], iconAnchor: [20, 52] }),
     zIndexOffset: 1000
-  }).addTo(map).bindTooltip(dest.name, { direction: 'top', offset: [0, -42] });
+  }).addTo(map).bindTooltip(esc(dest.name), { direction: 'top', offset: [0, -42] });   // a tooltip is HTML
 
   if (originXY) {
     if (originMarker) map.removeLayer(originMarker);

@@ -62,6 +62,15 @@ const BUILDING_LABELS = [
 function buildingDestination(building) {
   const want = String(building || '').trim().toLowerCase();
   if (!want) return null;
+  // Only a building the directory has, matched exactly, and named the way the
+  // directory spells it: the name can come from a link (?d=bldg:...), and a
+  // made-up one must not reach the page.
+  if (typeof LOCATIONS !== 'undefined') {
+    const known = new Set();
+    LOCATIONS.forEach(l => String(l.building || '').split(';').forEach(b => { if (b.trim()) known.add(b.trim()); }));
+    building = [...known].find(b => b.toLowerCase() === want);
+    if (!building) return null;
+  }
   const labels = BUILDING_LABELS.filter(l => !l.gate);
   const lab = labels.find(l => l.text.trim().toLowerCase() === want) ||
               labels.find(l => want.startsWith(l.text.trim().toLowerCase()));
