@@ -28,9 +28,9 @@ the Pi, and see "Working on the Pi" at the end.
 | SSH | On. Password sign-in, plus a key for the laptop that does the set-up |
 | Node.js | 20 or newer. The current card has NodeSource's `nodejs` 20.x, which includes npm; a card without Node gets Debian's `nodejs` + `npm` |
 | App | This repo, cloned to `/home/pi/thesis-map-navigation`, branch `main` |
-| App service | systemd `slsu-kiosk`: `node server.js` on ports 80 (http) and 443 (https) |
+| App service | systemd `slsu-kiosk`: `node server.js` on ports 80 (http) and 443 (https), sandboxed (no privilege raising, system folders read-only, private temp; `deploy/slsu-kiosk.service`) |
 | Admin-panel code | Set when `setup-pi.sh` first runs and kept on the Pi only (`/etc/systemd/system/slsu-kiosk.service.d/admin-code.conf`). Never commit it |
-| HTTPS certificate | `certs/` (Let's Encrypt for `slsu-kiosk.duckdns.org`), copied from the laptop and never committed. **Expires 2026-12-07** |
+| HTTPS certificate | `certs/` (Let's Encrypt for `slsu-kiosk.duckdns.org`), copied from the laptop and never committed; `setup-pi.sh` makes `key.pem` readable by `pi` only. **Expires 2026-12-07**; the admin panel warns 21 days ahead |
 | Screen | Fullscreen Chromium kiosk at `http://127.0.0.1/`, auto-login, no blanking (`deploy/install-kiosk.sh`, `deploy/kiosk-browser.sh`) |
 | Keyboard on screen | The app's own (`#kiosk-keyboard`). The system's Squeekboard is hidden behind the fullscreen browser |
 

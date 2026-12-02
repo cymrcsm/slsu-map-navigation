@@ -73,6 +73,8 @@ else
 fi
 if [ -f "$REPO/certs/cert.pem" ] && [ -f "$REPO/certs/key.pem" ]; then
   echo "certs/ present: the kiosk will also answer on https (port 443)"
+  # the private key readable by its owner only
+  chmod 600 "$REPO/certs/key.pem"
 else
   echo "certs/ MISSING - the phone's 'No mobile data?' QR needs it. From the laptop:"
   echo "    scp -r certs $APP_USER@$(hostname -I | awk '{print $1}'):$REPO/"
