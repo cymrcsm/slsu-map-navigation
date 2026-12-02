@@ -241,7 +241,15 @@ app.post('/api/log', express.json({ limit: '64kb' }), route(async (req, res) => 
     if (events.some(e => e && (e.type === 'page-alive' || e.type === 'page-load'))) lastPageAlive = Date.now();
     await usageLog.record('kiosk', events);
   } else {
-    events = events.filter(e => e && e.type === 'phone-open').slice(0, 1);
+    // a phone may only report a hand-off: a place id or bldg:<building>, and
+    // the 6-character code of the QR it came from - nothing else it sends is kept
+    events = events.filter(e => e && e.type === 'phone-open').slice(0, 1).map(e => {
+      const d = e.data || {};
+      return { type: 'phone-open', ts: e.ts, data: {
+        id: typeof d.id === 'string' && /^[A-Za-z0-9][\w:.,;()' -]{0,119}$/.test(d.id) ? d.id : '',
+        h: typeof d.h === 'string' && /^[a-z0-9]{6}$/.test(d.h) ? d.h : ''
+      } };
+    });
     await usageLog.record('phone', events);
   }
   res.status(204).end();

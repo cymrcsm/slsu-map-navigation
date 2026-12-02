@@ -92,7 +92,8 @@ async function record(source, events) {
   for (const e of events.slice(0, MAX_BATCH)) {
     if (!e || !TYPE_RE.test(e.type || '')) continue;
     const session = SESSION_RE.test(e.session || '') ? e.session : null;
-    const clientTs = typeof e.ts === 'string' ? e.ts.slice(0, 30) : null;
+    // the page's clock, only as an ISO time (anything else is dropped)
+    const clientTs = typeof e.ts === 'string' && /^\d{4}-\d\d-\d\dT[\d:.]+Z?$/.test(e.ts) ? e.ts.slice(0, 30) : null;
     await run('INSERT INTO events (server_ts, client_ts, source, session, type, data) VALUES (?, ?, ?, ?, ?, ?)',
       [now, clientTs, source, session, e.type, cleanData(e.data)]);
     n++;
@@ -111,8 +112,11 @@ function startServerHeartbeat() {
 }
 
 const CSV_COLUMNS = ['id', 'server_ts', 'client_ts', 'source', 'session', 'type', 'data'];
+// A cell starting with = + - @ (or a tab or return) would run as a formula when
+// the CSV is opened in Excel (CSV injection); such cells get a leading quote.
 const csvCell = v => {
-  const s = v === null || v === undefined ? '' : String(v);
+  let s = v === null || v === undefined ? '' : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 
