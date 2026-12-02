@@ -285,15 +285,17 @@ function requireAdmin(req, res, next) {
 }
 
 const REQUIRED_FIELDS = ['name', 'acronym', 'floor', 'building', 'categories', 'coords'];
+const FLOORS = ['Ground Floor', '2nd Floor', '3rd Floor'];   // the levels of public/js/walkpaths.js
 
 function cleanPayload(body, { partial } = {}) {
   const out = {};
   if (typeof body.name === 'string' && body.name.trim()) out.name = body.name.trim().slice(0, 160);
   if (typeof body.acronym === 'string') out.acronym = body.acronym.trim().slice(0, 32);
-  if (typeof body.floor === 'string' && body.floor.trim()) out.floor = body.floor.trim().slice(0, 40);
+  // one of the floors the map has: a misspelt floor would hide the place
+  if (typeof body.floor === 'string' && FLOORS.includes(body.floor.trim())) out.floor = body.floor.trim();
   if (typeof body.building === 'string' && body.building.trim()) out.building = body.building.trim().slice(0, 160);
   if (Array.isArray(body.categories)) {
-    out.categories = body.categories.filter(c => typeof c === 'string').slice(0, 24);
+    out.categories = body.categories.filter(c => typeof c === 'string' && /^[a-z0-9-]{1,40}$/.test(c) && c !== 'all').slice(0, 24);
   }
   if (Array.isArray(body.coords) && body.coords.length === 2 &&
       body.coords.every(n => typeof n === 'number' && isFinite(n)) &&
@@ -446,7 +448,7 @@ app.get('/api/locations', route(async (req, res) => {
   const data = await db.getLocations({
     category,
     building,
-    limit: Math.min(parseInt(limit, 10) || 500, 1000)
+    limit: Math.max(1, Math.min(parseInt(limit, 10) || 500, 1000))   // a negative LIMIT is no limit to SQLite
   });
   res.json({ count: data.length, data });
 }));
@@ -465,7 +467,7 @@ app.get('/api/search', route(async (req, res) => {
   }
   const results = await db.searchLocations(q, {
     category: req.query.category,
-    limit: Math.min(parseInt(req.query.limit, 10) || 10, 50)
+    limit: Math.max(1, Math.min(parseInt(req.query.limit, 10) || 10, 50))
   });
   res.json({ query: q, match_count: results.length, results });
 }));
