@@ -3313,6 +3313,9 @@ const KEYBOARD_INSET = { letters: { 2: 'inset-half' }, symbols: {} };
 function keyboardType(text) {
   const t = keyboardTarget;
   if (!t) return;
+  // a field's maxlength (the search box: 60) holds for these keys too - a
+  // script setting .value is not stopped by it the way real typing is
+  if (t.maxLength > 0 && t.value.length - ((t.selectionEnd || 0) - (t.selectionStart || 0)) + text.length > t.maxLength) return;
   if (t.selectionStart === null || t.selectionStart === undefined) {
     t.value = t.value + text;
   } else {
