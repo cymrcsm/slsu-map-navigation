@@ -374,6 +374,7 @@ app.post('/api/locations', requireAdmin, route(async (req, res) => {
 
 app.patch('/api/locations/:id', requireAdmin, route(async (req, res) => {
   const id = req.params.id;
+  if (!SLUG.test(id)) return res.status(400).json({ error: 'Invalid id.' });
   const fields = cleanPayload(req.body || {}, { partial: true });
   const saved = await overrides.editLocation(id, fields, (await overrides.kindOf(id)) === 'custom');
   res.json({ id, fields: saved });
@@ -381,6 +382,7 @@ app.patch('/api/locations/:id', requireAdmin, route(async (req, res) => {
 
 app.delete('/api/locations/:id', requireAdmin, route(async (req, res) => {
   const id = req.params.id;
+  if (!SLUG.test(id)) return res.status(400).json({ error: 'Invalid id.' });
   const result = await overrides.removeLocation(id, (await overrides.kindOf(id)) === 'custom');
   res.json(Object.assign({ id }, result));
 }));
