@@ -38,6 +38,21 @@ try {
     cert: fs.readFileSync(path.join(CERT_DIR, 'cert.pem'))
   };
 } catch (err) { /* no certs: HTTP only */ }
+
+// When the phone QR's certificate runs out, phones get a full-page warning and
+// most visitors stop there. Days left, for the admin panel's Usage log line
+// (warned from 21 days) and a line in the server log at start.
+function certDaysLeft() {
+  if (!tlsOptions) return null;
+  try {
+    const until = new Date(new crypto.X509Certificate(tlsOptions.cert).validTo);
+    return Math.floor((until - Date.now()) / 86400000);
+  } catch (err) { return null; }
+}
+if (certDaysLeft() !== null && certDaysLeft() <= 21) {
+  console.warn('⚠  The HTTPS certificate ' + (certDaysLeft() < 0 ? 'has EXPIRED' : 'expires in ' + certDaysLeft() + ' days') +
+               ' - renew it (docs/KIOSK-DEPLOY.md, Part H).');
+}
 const HTTPS_PORT = Number(process.env.HTTPS_PORT || (Number(PORT) + 443));
 
 // The trusted name the phone resolves to the kiosk (see docs/KIOSK-DEPLOY.md).
@@ -353,7 +368,7 @@ app.get('/api/kiosk-page-age', (req, res) => {
   res.json({ seconds: Math.round((Date.now() - lastPageAlive) / 1000) });
 });
 app.get('/api/admin/logs/summary', requireAdmin, route(async (req, res) => {
-  res.json(await usageLog.summary());
+  res.json(Object.assign(await usageLog.summary(), { certDaysLeft: certDaysLeft() }));
 }));
 app.get('/api/admin/logs.csv', requireAdmin, route(async (req, res) => {
   const stamp = new Date().toISOString().slice(0, 10);

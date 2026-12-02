@@ -181,6 +181,14 @@ function formatKioskTime(iso) {
          d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
+// The phone QR's https certificate, from 21 days before it runs out (server.js).
+function certLine(s) {
+  const d = s.certDaysLeft;
+  if (d === null || d === undefined || d > 21) return '';
+  return ' ⚠ The phone QR certificate ' + (d < 0 ? 'has EXPIRED' : 'expires in ' + d + (d === 1 ? ' day' : ' days')) +
+         ' - renew it (docs/KIOSK-DEPLOY.md, Part H).';
+}
+
 // "QR: 12 of 40 sessions (30%) opened it; offline code scanned 5 of 9 times."
 function qrLine(s) {
   const q = s.qr;
@@ -198,7 +206,7 @@ async function refreshUsageSummary() {
     usageSummaryEl.textContent = !s.enabled
       ? 'Logging is turned off on this kiosk (KIOSK_LOGGING=off).'
       : s.events + ' records, ' + s.sessions + ' visitor sessions, since ' + formatKioskTime(s.first) +
-        '. Kiosk clock now: ' + formatKioskTime(s.now) + '.' + qrLine(s);
+        '. Kiosk clock now: ' + formatKioskTime(s.now) + '.' + qrLine(s) + certLine(s);
   } catch (err) {
     usageSummaryEl.textContent = err.message;
   }
