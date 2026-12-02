@@ -140,6 +140,10 @@ const MapMarks = (function () {
       const r = this._renderer;
       if (!r._drawing || this._empty()) return;
       const p = this._point;
+      // full strength: Leaflet leaves the canvas at the opacity of the last
+      // path it filled - a faded dot (setDim) drawn just before would wash out
+      // this pin
+      r._ctx.globalAlpha = 1;
       r._ctx.drawImage(pinStamp(this.options.fillColor, this.options.icon),
         p.x - PIN_W / 2 - PIN_PAD, p.y - PIN_TIP - PIN_PAD,
         PIN_W + PIN_PAD * 2, PIN_H + PIN_PAD * 2);
