@@ -138,7 +138,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 const route = handler => (req, res) => {
   Promise.resolve(handler(req, res)).catch(err => {
     console.error(`${req.method} ${req.originalUrl} failed:`, err.message);
-    res.status(err.status || 500).json({ error: err.message });
+    // our own messages (status 4xx: "Wrong authorization code", a missing field)
+    // are shown; an unexpected failure (a database error) is not described
+    const status = err.status || 500;
+    res.status(status).json({ error: status < 500 ? err.message : 'Server error.' });
   });
 };
 
@@ -427,6 +430,18 @@ app.use('/floor-tiles', (req, res) => res.set('Cache-Control', 'public, max-age=
 
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Last: any error not answered above - a malformed or oversized request body,
+// a failure inside Express - gets a short JSON reply. Express's own error page
+// would show a stack trace with the server's folders and library versions.
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(`${req.method} ${req.originalUrl} failed:`, err.message);
+  if (res.headersSent) return next(err);
+  res.status(status).json({
+    error: status === 413 ? 'Request too large.' : status < 500 ? 'Bad request.' : 'Server error.'
+  });
 });
 
 http.createServer(app).listen(PORT, '0.0.0.0', () => {
