@@ -126,11 +126,17 @@ const ADMIN_CODE = process.env.KIOSK_ADMIN_CODE || '@dm1n123';
 if (!process.env.KIOSK_ADMIN_CODE) {
   console.warn('⚠  KIOSK_ADMIN_CODE is not set; falling back to the built-in default.');
   console.warn('   Set it before deploying:  KIOSK_ADMIN_CODE="something-else" npm start');
+} else if (ADMIN_CODE.length < 10) {
+  console.warn('⚠  KIOSK_ADMIN_CODE is shorter than 10 characters; a longer code (with digits or symbols) is much harder to guess.');
 }
 
 // Guessing is throttled per client so the code cannot simply be enumerated.
+// On the kiosk's own screen (loopback) a wrong-code lockout is 1 minute: a
+// curious visitor tapping the logo should not keep the admin out for long.
+// Any other device on the Wi-Fi is locked out for 5.
 const MAX_TRIES = 5;
 const LOCKOUT_MS = 5 * 60 * 1000;
+const KIOSK_LOCKOUT_MS = 60 * 1000;
 const attempts = new Map();
 
 function throttle(ip) {
@@ -144,7 +150,7 @@ function throttle(ip) {
 function noteFailure(ip) {
   const rec = attempts.get(ip) || { count: 0, until: 0 };
   rec.count += 1;
-  rec.until = Date.now() + LOCKOUT_MS;
+  rec.until = Date.now() + (isLoopback(ip) ? KIOSK_LOCKOUT_MS : LOCKOUT_MS);
   attempts.set(ip, rec);
 }
 
