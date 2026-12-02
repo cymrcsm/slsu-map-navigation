@@ -164,6 +164,12 @@ function codeMatches(supplied) {
 
 function requireAdmin(req, res, next) {
   const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  // The code may only travel where it cannot be read on the way: from the
+  // kiosk's own screen, or over HTTPS. The kiosk Wi-Fi's password is public, so
+  // anyone on it could capture plain http and read the code from it.
+  if (!isLoopback(ip) && !req.secure) {
+    return res.status(403).json({ error: 'Use the kiosk screen, or the kiosk https address, for admin tasks.' });
+  }
   const wait = throttle(ip);
   if (wait !== null) {
     return res.status(429).json({ error: `Too many attempts. Try again in ${wait}s.` });

@@ -3,8 +3,12 @@
  * export-logs.mjs - download the kiosk's usage log as a CSV, from a laptop on
  * the kiosk's network.
  *
- *   node tools/export-logs.mjs                      the kiosk at http://10.42.0.1
- *   node tools/export-logs.mjs http://localhost:3000
+ *   node tools/export-logs.mjs                      the kiosk, over https
+ *   node tools/export-logs.mjs http://localhost:3000   a server on this laptop
+ *
+ * The admin code is only sent over https (or to this laptop itself): on the
+ * kiosk Wi-Fi, whose password is public, plain http could be read on the way.
+ * The kiosk refuses admin requests that arrive any other way.
  *
  * Asks for the admin code (or reads KIOSK_ADMIN_CODE) and saves
  * docs/evaluation/logs/kiosk-usage-log-<date>.csv, which
@@ -18,7 +22,11 @@ import readline from 'readline';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const base = (process.argv[2] || 'http://10.42.0.1').replace(/\/+$/, '');
+const base = (process.argv[2] || 'https://slsu-kiosk.duckdns.org').replace(/\/+$/, '');
+if (!/^https:/.test(base) && !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(base)) {
+  console.error('Refusing to send the admin code over plain http to ' + base + '. Use https://slsu-kiosk.duckdns.org');
+  process.exit(1);
+}
 
 async function askCode() {
   if (process.env.KIOSK_ADMIN_CODE) return process.env.KIOSK_ADMIN_CODE;
