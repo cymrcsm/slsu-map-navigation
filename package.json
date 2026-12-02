@@ -17,7 +17,6 @@
     "build:tiles": "node tools/build-floor-tiles.mjs"
   },
   "dependencies": {
-    "cors": "^2.8.5",
     "express": "^4.19.2",
     "qrcode-generator": "^2.0.4",
     "selfsigned": "^2.4.1",
