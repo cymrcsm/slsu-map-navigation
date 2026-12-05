@@ -47,7 +47,7 @@ the Pi answers the name itself.
 
 Nothing to issue — the Let's Encrypt certificate already on the laptop is for
 the *name*, not the machine, so it moves to the Pi as-is (Part D). It expires
-**2026-12-07**; renewal is Part H.
+**2027-03-05** (renewed 2026-12-05); renewal is Part H.
 
 ---
 
@@ -223,12 +223,14 @@ recorded the hostname from the certificate.
 
 ## Part H — renewing the certificate  👤
 
-Let's Encrypt certificates last 90 days; this one expires **2026-12-07**. On the
+Let's Encrypt certificates last 90 days; this one expires **2027-03-05** (renewed
+2026-12-05). The admin panel's Usage log line warns 21 days ahead. On the
 laptop, in Git Bash, any time in the last month:
 
 ```bash
-export DuckDNS_Token="…"                         # from duckdns.org
-/c/Users/JEDPAD~1/acmesh/acme.sh --renew -d slsu-kiosk.duckdns.org --force
+export DuckDNS_Token="…"   # only if the token was changed: acme.sh keeps the last one
+/c/Users/JEDPAD~1/acmesh/acme.sh --home /c/Users/JEDPAD~1/acmesh \
+  --config-home /c/Users/JEDPAD~1/acmesh/data --renew -d slsu-kiosk.duckdns.org --force
 npm run install-cert -- C:/Users/JEDPAD~1/acmesh/data/slsu-kiosk.duckdns.org_ecc
 ```
 

@@ -30,7 +30,7 @@ the Pi, and see "Working on the Pi" at the end.
 | App | This repo, cloned to `/home/pi/thesis-map-navigation`, branch `main` |
 | App service | systemd `slsu-kiosk`: `node server.js` on ports 80 (http) and 443 (https), sandboxed (no privilege raising, system folders read-only, private temp; `deploy/slsu-kiosk.service`) |
 | Admin-panel code | Set when `setup-pi.sh` first runs and kept on the Pi only (`/etc/systemd/system/slsu-kiosk.service.d/admin-code.conf`). Never commit it |
-| HTTPS certificate | `certs/` (Let's Encrypt for `slsu-kiosk.duckdns.org`), copied from the laptop and never committed; `setup-pi.sh` makes `key.pem` readable by `pi` only. **Expires 2026-12-07**; the admin panel warns 21 days ahead |
+| HTTPS certificate | `certs/` (Let's Encrypt for `slsu-kiosk.duckdns.org`), copied from the laptop and never committed; `setup-pi.sh` makes `key.pem` readable by `pi` only. **Expires 2027-03-05** (renewed 2026-12-05); the admin panel warns 21 days ahead |
 | Screen | Fullscreen Chromium kiosk at `http://127.0.0.1/`, auto-login, no blanking (`deploy/install-kiosk.sh`, `deploy/kiosk-browser.sh`) |
 | Keyboard on screen | The app's own (`#kiosk-keyboard`). The system's Squeekboard is hidden behind the fullscreen browser |
 
@@ -96,7 +96,7 @@ Then check it against `docs/ACCEPTANCE.md`.
   (CLAUDE.md, "Two databases").
 - **Never run `npm run db:init` on the Pi.** It rebuilds the directory database
   from `campus-data.js`.
-- **The certificate expires 2026-12-07.** Renew it as in `docs/KIOSK-DEPLOY.md`,
+- **The certificate expires 2027-03-05.** Renew it as in `docs/KIOSK-DEPLOY.md`,
   Part H, and copy `certs/` to the Pi again.
 - **Updating while the kiosk runs its own Wi-Fi:** the Pi can't reach GitHub,
   so use one of the ways in "Reaching the Pi" below.
@@ -156,7 +156,7 @@ Other commands: `... kiosk-ap.sh off` (back to joining Plenary Hall or Casem),
    rejoins Plenary Hall or Casem as before. Afterwards, run `on --trial 15` and
    then `keep` again.
 
-The certificate (`certs/`, expires 2026-12-07) is renewed on the laptop
+The certificate (`certs/`, expires 2027-03-05) is renewed on the laptop
 (`docs/KIOSK-DEPLOY.md`, Part H) and copied to the Pi in any of these ways.
 
 ---
