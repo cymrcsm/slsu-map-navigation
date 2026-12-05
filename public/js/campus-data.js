@@ -2709,9 +2709,9 @@ const LOCATIONS = [
   "acronym": "HDS",
   "building": "Hotel De SLSU",
   "categories": [
+   "lodging",
    "laboratories",
    "food-commercial",
-   "lodging",
    "auxiliary-services"
   ],
   "floor": "Ground Floor",
@@ -2721,7 +2721,7 @@ const LOCATIONS = [
    161
   ],
   "textH": 1.42,
-  "description": "Specialised laboratory or simulation facility for hands-on technical work."
+  "description": "The university hotel: guest rooms, dining and event spaces."
  },
  {
   "id": "htm-101",
