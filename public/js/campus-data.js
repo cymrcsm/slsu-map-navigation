@@ -2177,8 +2177,8 @@ const LOCATIONS = [
   "acronym": "FR",
   "building": "Physical Education Building",
   "categories": [
-   "academic-departments",
    "faculty-rooms",
+   "academic-departments",
    "sports-recreation"
   ],
   "floor": "Ground Floor",
@@ -2188,7 +2188,7 @@ const LOCATIONS = [
    183.9
   ],
   "textH": 0.86,
-  "description": "Department or college office overseeing academic programs and faculty."
+  "description": "Faculty workspace for preparation and student consultation."
  },
  {
   "id": "faculty-room-2",
@@ -2348,8 +2348,8 @@ const LOCATIONS = [
   "acronym": "FPST",
   "building": "Food Technology Building",
   "categories": [
-   "academic-departments",
-   "faculty-rooms"
+   "faculty-rooms",
+   "academic-departments"
   ],
   "floor": "Ground Floor",
   "hours": "8:00 AM - 5:00 PM (Mon - Fri)",
@@ -2358,7 +2358,7 @@ const LOCATIONS = [
    137.2
   ],
   "textH": 1.15,
-  "description": "Department or college office overseeing academic programs and faculty."
+  "description": "Faculty workspace for preparation and student consultation."
  },
  {
   "id": "free-wifi-zone",
@@ -2915,8 +2915,8 @@ const LOCATIONS = [
   "acronym": "IAS",
   "building": "Institute of Arts and Sciences Building",
   "categories": [
-   "academic-departments",
-   "faculty-rooms"
+   "faculty-rooms",
+   "academic-departments"
   ],
   "floor": "Ground Floor",
   "hours": "8:00 AM - 5:00 PM (Mon - Fri)",
@@ -2925,7 +2925,7 @@ const LOCATIONS = [
    378.1
   ],
   "textH": 0.97,
-  "description": "Department or college office overseeing academic programs and faculty."
+  "description": "Faculty workspace for preparation and student consultation."
  },
  {
   "id": "ict-1",
@@ -4095,9 +4095,9 @@ const LOCATIONS = [
   "acronym": "MPC",
   "building": "Multi Purpose Court (MPC)",
   "categories": [
+   "sports-recreation",
    "classrooms",
    "student-orgs",
-   "sports-recreation",
    "auxiliary-services"
   ],
   "floor": "Ground Floor",
@@ -4107,7 +4107,7 @@ const LOCATIONS = [
    146.4
   ],
   "textH": 2.12,
-  "description": "Classroom or lecture space used for scheduled instruction."
+  "description": "Sports ground or recreation facility open to students and staff."
  },
  {
   "id": "nstp-office",
@@ -6047,8 +6047,8 @@ const LOCATIONS = [
   "acronym": "SPB",
   "building": "Supply and Property Building",
   "categories": [
-   "admin-offices",
-   "stock-archives"
+   "stock-archives",
+   "admin-offices"
   ],
   "floor": "Ground Floor",
   "hours": "8:00 AM - 5:00 PM (Mon - Fri)",
@@ -6057,7 +6057,7 @@ const LOCATIONS = [
    509
   ],
   "textH": 0.93,
-  "description": "Administrative office handling university operations and student transactions."
+  "description": "Records, storage and supply area maintained by the university."
  },
  {
   "id": "tennis-court",
